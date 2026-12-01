@@ -775,10 +775,50 @@
   .passed.show .ps-stamp { animation: ps-thump 0.42s 0.55s cubic-bezier(0.3, 1.4, 0.5, 1) forwards; }
   @keyframes ps-thump { 0% { opacity: 0; transform: rotate(-12deg) scale(2.4); } 60% { opacity: 0.95; transform: rotate(-12deg) scale(0.92); } 100% { opacity: 0.88; transform: rotate(-12deg) scale(1); } }
   @media (prefers-reduced-motion: reduce) { .ps-card { transition: none; } .passed.show .ps-stamp { animation: none; opacity: 0.88; transform: rotate(-12deg); } }
+
+  /* Opening: the sun comes up over the line, then lifts away */
+  .splash { position: fixed; inset: 0; z-index: 60; display: grid; place-content: center; justify-items: center; gap: 6px;
+    background: radial-gradient(120% 80% at 50% 45%, #1C4252 0%, #12303C 55%, #0B2029 100%); color: #F4F8F7;
+    animation: sp-out 0.55s 1.75s cubic-bezier(0.6, 0, 0.3, 1) forwards; }
+  .sp-line { stroke-dasharray: 164; stroke-dashoffset: 164; animation: sp-draw 0.55s 0.1s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+  .sp-sun { transform: translateY(60px); animation: sp-rise 0.85s 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+  .sp-glow { opacity: 0; transform-origin: 100px 118px; transform: scale(0.4); animation: sp-glow 1s 0.6s ease-out forwards; }
+  .sp-bar { transform-box: fill-box; transform-origin: center; transform: scaleX(0); opacity: 0; }
+  .sp-bar.b1 { animation: sp-bar 0.45s 0.95s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards; }
+  .sp-bar.b2 { animation: sp-bar 0.45s 1.05s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards; }
+  .sp-bar.b3 { animation: sp-bar 0.45s 1.15s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards; }
+  .sp-word { margin: 0; font-family: var(--display); font-weight: 800; font-size: 1.45rem; letter-spacing: 0.02em; opacity: 0; transform: translateY(8px);
+    animation: sp-word 0.6s 1.0s ease-out forwards; }
+  @keyframes sp-draw { to { stroke-dashoffset: 0; } }
+  @keyframes sp-rise { to { transform: none; } }
+  @keyframes sp-glow { to { opacity: 1; transform: scale(1); } }
+  @keyframes sp-bar { to { transform: scaleX(1); opacity: var(--o, 1); } }
+  .sp-bar.b2 { --o: 0.75; } .sp-bar.b3 { --o: 0.5; }
+  @keyframes sp-word { to { opacity: 1; transform: none; letter-spacing: 0.06em; } }
+  @keyframes sp-out { to { opacity: 0; transform: scale(1.06); visibility: hidden; } }
+  @media (prefers-reduced-motion: reduce) {
+    .splash { animation: sp-out 0.4s 0.6s ease forwards; }
+    .sp-line, .sp-sun, .sp-glow, .sp-bar, .sp-word { animation: none !important; stroke-dashoffset: 0; transform: none; opacity: 1; }
+  }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
+<div class="splash" id="splash" aria-hidden="true">
+  <svg class="sp-mark" viewBox="0 0 200 200" width="168" height="168">
+    <defs>
+      <radialGradient id="spGlow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFD38A" stop-opacity="0.7"/><stop offset="1" stop-color="#FFD38A" stop-opacity="0"/></radialGradient>
+      <clipPath id="spSky"><rect x="0" y="0" width="200" height="118"/></clipPath>
+    </defs>
+    <circle class="sp-glow" cx="100" cy="118" r="92" fill="url(#spGlow)"/>
+    <g clip-path="url(#spSky)"><circle class="sp-sun" cx="100" cy="118" r="38" fill="#F6C768"/></g>
+    <path class="sp-line" d="M18 118 H182" stroke="#F4F8F7" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <rect class="sp-bar b1" x="64" y="132" width="72" height="6" rx="3" fill="#F6C768"/>
+    <rect class="sp-bar b2" x="76" y="147" width="48" height="6" rx="3" fill="#F6C768" opacity="0.75"/>
+    <rect class="sp-bar b3" x="88" y="162" width="24" height="6" rx="3" fill="#F6C768" opacity="0.5"/>
+  </svg>
+  <p class="sp-word">Clear Mornings</p>
+</div>
 <div class="wrap">
 
   <header class="bar">
@@ -1210,6 +1250,16 @@
 </div>
 
 <script>
+  (function () {                                            // the opening mark: once per launch, tap to skip, then out of the way
+    var sp = document.getElementById("splash"); if (!sp) return;
+    var seen = false; try { seen = sessionStorage.getItem("cm-splash") === "1"; sessionStorage.setItem("cm-splash", "1"); } catch (e) {}
+    function gone() { if (sp.parentNode) sp.parentNode.removeChild(sp); }
+    if (seen) { gone(); return; }
+    sp.addEventListener("animationend", function (ev) { if (ev.target === sp) gone(); });
+    sp.addEventListener("click", function () { sp.style.animation = "sp-out 0.3s ease forwards"; });
+    setTimeout(gone, 3200);
+  })();
+
 (function () {
   "use strict";
   /* ---------- the four letters, a fresh set each Monday ---------- */

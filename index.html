@@ -800,6 +800,50 @@
     .splash { animation: sp-out 0.4s 0.6s ease forwards; }
     .sp-line, .sp-sun, .sp-glow, .sp-bar, .sp-word { animation: none !important; stroke-dashoffset: 0; transform: none; opacity: 1; }
   }
+
+  /* The day counter carries the tally */
+  .scene { height: 360px; }
+  .scene.calling { height: 444px; }
+  .scene-text { bottom: 96px; }
+  .hero-tally { position: absolute; left: 12px; right: 12px; bottom: 34px; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .hero-tally div { display: flex; flex-direction: column; padding: 8px 8px 7px; border-radius: 12px; background: rgba(6, 18, 24, 0.45);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.1); }
+  .hero-tally dd { margin: 0; font-size: 1.18rem; font-weight: 800; letter-spacing: -0.02em; color: #F4F8F7; line-height: 1.1; }
+  .hero-tally dt { margin-top: 2px; font-size: 0.7rem; line-height: 1.15; color: rgba(244, 248, 247, 0.78); }
+  .hero-goal { position: absolute; left: 14px; right: 14px; bottom: 10px; display: flex; align-items: center; gap: 10px; }
+  .hero-goal-bar { flex: none; width: 64px; height: 5px; border-radius: 3px; background: rgba(244, 248, 247, 0.22); overflow: hidden; }
+  .hero-goal-bar i { display: block; height: 100%; background: #F6C768; border-radius: 3px; }
+  .hero-goal p { margin: 0; min-width: 0; font-size: 0.76rem; color: rgba(244, 248, 247, 0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* The tideline, the collection that counts */
+  .find-count { margin: 10px 0 6px; font-weight: 700; }
+  .find-meter { height: 6px; border-radius: 3px; margin-bottom: 14px; }
+  .find-meter i { border-radius: 3px; }
+  .finds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .find-cell { position: relative; display: grid; justify-items: center; gap: 2px; padding: 6px 2px 8px; border: 0; border-radius: 14px; background: none; color: var(--ink); font: inherit; }
+  .find-cell .find-art { display: block; width: 100%; aspect-ratio: 1; border-radius: 12px; overflow: hidden;
+    background: radial-gradient(circle at 50% 60%, #D9C9A3 0%, #C4B28A 70%, #AE9B74 100%); }
+  .find-cell.unfound .find-art { background: var(--surface-2); color: var(--muted); }
+  .find-cell.tier3.found .find-art { box-shadow: 0 0 0 2px #F6C768 inset; }
+  .find-cell svg { display: block; width: 100%; height: 100%; }
+  .find-cell.picked .find-art { box-shadow: 0 0 0 2.5px var(--ink) inset; }
+  .find-name { font-size: 0.74rem; line-height: 1.15; text-align: center; color: var(--muted); }
+  .find-cell.found .find-name { color: var(--ink); font-weight: 600; }
+  .find-n { position: absolute; top: 9px; right: 7px; padding: 1px 6px; border-radius: 999px; background: rgba(18, 48, 60, 0.82); color: #F4F8F7; font-size: 0.7rem; font-weight: 700; }
+  .sheet-find { display: block; width: 84px; height: 84px; border-radius: 18px; overflow: hidden; background: radial-gradient(circle at 50% 60%, #D9C9A3 0%, #C4B28A 70%, #AE9B74 100%); }
+  .sheet-find svg { display: block; width: 100%; height: 100%; }
+  /* How hard was today */
+  .rate { position: fixed; inset: 0; z-index: 35; display: grid; align-items: end; background: rgba(4, 12, 18, 0.72); }
+  .rate-in { padding: 26px 20px calc(22px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: #12303C; color: #F4F8F7; }
+  .rate-day { margin: 0; font-size: 0.88rem; color: rgba(244, 248, 247, 0.7); }
+  .rate-q { margin: 4px 0 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+  .rate-hint { margin: 6px 0 16px; font-family: var(--reading); font-size: 1.05rem; color: rgba(244, 248, 247, 0.82); }
+  .rate-scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .rate-scale button { min-height: 52px; border: 0; border-radius: 14px; font: inherit; font-size: 1.15rem; font-weight: 800; color: #F4F8F7; background: rgba(244, 248, 247, 0.1); }
+  .rate-scale button:nth-child(n+6) { background: rgba(246, 199, 104, 0.18); }
+  .rate-scale button:nth-child(n+8) { background: rgba(246, 199, 104, 0.32); }
+  .rate-scale button:active { transform: scale(0.96); }
+  .rate-ends { display: flex; justify-content: space-between; margin: 8px 2px 0; font-size: 0.8rem; color: rgba(244, 248, 247, 0.65); }
+  .rate-skip { display: block; margin: 14px auto 0; color: rgba(244, 248, 247, 0.72); }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -833,6 +877,13 @@
       <p class="count" id="count">Day 1</p>
       <p class="count-sub" id="count-sub">First light. The sun on this page climbs a little every day.</p>
     </div>
+    <dl class="hero-tally">
+      <div><dd id="t-kept">£0</dd><dt>kept</dt></div>
+      <div><dd id="t-weekends">0</dd><dt>weekends held</dt></div>
+      <div><dd id="t-mornings">0</dd><dt>clear mornings</dt></div>
+      <div><dd id="t-urges">0</dd><dt>urges outlasted</dt></div>
+    </dl>
+    <div class="hero-goal"><div class="hero-goal-bar"><i id="reward-bar"></i></div><p id="reward-note"></p></div>
   </section>
 
   <section class="dayclose">
@@ -842,6 +893,7 @@
     </button>
     <button class="btn" id="close-yesterday" type="button" hidden>Close yesterday</button>
     <div class="close-links">
+      <button class="link-btn" id="morning-btn" type="button">Mark this morning as clear</button>
       <button class="link-btn" id="close-replay" type="button" hidden>Last night's sky</button>
       <button class="link-btn" id="close-preview" type="button">Preview a milestone</button>
     </div>
@@ -894,7 +946,7 @@
     </div>
   </section>
   <section class="panel">
-  <h3 class="pt">Today's order</h3>
+  <h3 class="pt">Today's heading</h3>
   <p class="order" id="order-text"></p>
   <button class="btn wide" id="order-btn" type="button">Done. Add 10 sea miles</button>
   <div class="plan-now" id="plan-now" hidden><b id="plan-now-label"></b><span id="plan-now-text"></span></div>
@@ -938,10 +990,14 @@
       <summary>Time of your last drink</summary>
       <div class="slot"><input id="ck-input" type="datetime-local" aria-label="Time of your last drink"></div>
     </details>
-  </section>
-  <section class="panel">
-  <h3 class="pt">In reach</h3>
-  <ul class="reach" id="reach"></ul>
+    <details class="fold">
+      <summary>Money kept: set the sums</summary>
+      <div class="slots">
+        <div class="slot"><label for="spend">A drinking weekend cost about £</label><input id="spend" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></div>
+        <div class="slot"><label for="reward-name">The kept money is for</label><input id="reward-name" type="text" autocomplete="off" placeholder="Something you actually want"></div>
+        <div class="slot"><label for="reward-cost">It costs £</label><input id="reward-cost" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></div>
+      </div>
+    </details>
 
   </section>
   <section class="panel">
@@ -967,8 +1023,8 @@
     <li><span>An urge outlasted</span><b>20</b></li>
     <li><span>The weekend written down by Thursday</span><b>25</b></li>
     <li><span>A full weekend</span><b>50</b></li>
-    <li><span>A stamp</span><b>30</b></li>
-    <li><span>The day's order</span><b>10</b></li>
+    <li><span>A milestone find</span><b>30</b></li>
+    <li><span>The day's heading</span><b>10</b></li>
     <li><span>A morning or evening check-in</span><b>10 each</b></li>
     <li><span>A hazard passed</span><b>100</b></li>
   </ul>
@@ -977,20 +1033,10 @@
 
   </section>
   <section class="panel">
-  <h3 class="pt">Stamps</h3>
-  <p class="lede"><span id="stamp-count"></span> Tap one to see how it is earned.</p>
-  <div class="stamps" id="stamps"></div>
-  <details class="fold" id="stamps-more">
-    <summary id="stamps-more-label">Still to earn</summary>
-    <div class="stamps" id="stamps-rest"></div>
-  </details>
-  <p class="stamp-detail" id="stamp-detail"></p>
-  <button class="btn" id="stamp-do" type="button" style="margin-top:12px" hidden>I have done this</button>
-
-  </section>
-  <section class="panel">
   <h3 class="pt">The tideline</h3>
-  <p class="lede">Each day's order turns something up on the beach. So does each urge you ride for five minutes or more, and those finds are better. <span id="find-count"></span></p>
+  <p class="lede">Your collection from the beach. Each day's heading turns something up. Urges you ride out and milestones you reach turn up rarer things.</p>
+  <p class="find-count" id="find-count"></p>
+  <div class="meter find-meter"><i id="find-bar"></i></div>
   <div class="finds" id="finds"></div>
   <p class="stamp-detail" id="find-detail"></p>
 
@@ -1000,31 +1046,6 @@
   <div class="race-row"><span>Your best</span><div class="meter"><i style="width:100%;background:var(--muted)"></i></div><b>96 days</b></div>
   <div class="race-row"><span>This time</span><div class="meter"><i id="race-now"></i></div><b id="race-days">Day 1</b></div>
   <p class="lede" id="race-note" style="margin:8px 0 0"></p>
-
-  </section>
-  <section class="panel">
-  <h3 class="pt">What you are collecting</h3>
-  <dl class="tally">
-    <div><dd id="t-weekends">0</dd><dt>Weekends held</dt></div>
-    <div><dd id="t-mornings">0</dd><dt>Clear mornings</dt></div>
-    <div><dd id="t-urges">0</dd><dt>Urges outlasted</dt></div>
-    <div><dd id="t-kept">£0</dd><dt>Kept in your pocket</dt></div>
-  </dl>
-  <div class="under-tally">
-    <button class="btn wide" id="morning-btn" type="button">Mark this morning as clear</button>
-    <div class="reward">
-      <div class="meter" style="height:10px;border-radius:5px"><i id="reward-bar" style="border-radius:5px"></i></div>
-      <p class="lede" id="reward-note" style="margin:0"></p>
-    </div>
-    <details class="fold">
-      <summary>Set the sums</summary>
-      <div class="slots">
-        <div class="slot"><label for="spend">A drinking weekend cost about £</label><input id="spend" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></div>
-        <div class="slot"><label for="reward-name">The kept money is for</label><input id="reward-name" type="text" autocomplete="off" placeholder="Something you actually want"></div>
-        <div class="slot"><label for="reward-cost">It costs £</label><input id="reward-cost" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></div>
-      </div>
-    </details>
-  </div>
 
   </section>
   <section class="panel">
@@ -1088,48 +1109,6 @@
       <summary id="notes-sum">Your bottles</summary>
       <ul class="notes" id="notes"></ul>
     </details>
-  </section>
-  <section class="panel">
-  <h3 class="pt">Four things to read</h3>
-  <p class="lede" id="letters-note">A new set every Monday morning.</p>
-  <div class="slot" id="voice-wrap" hidden style="margin-bottom:12px">
-    <label for="voice-pick">Reading voice</label>
-    <select id="voice-pick"></select>
-  </div>
-
-  <details class="letter" data-slot="week" open>
-    <summary><h3>Day one, for the record</h3></summary>
-    <button class="read-btn" type="button" data-read hidden>Read this to me</button>
-    <p>On day one you gave up a night's fee you needed, because you could not face standing in a pub. Nobody asked you to.</p>
-    <p>Keep that. It is the first piece of evidence in this attempt, and it cost you something, which is why it counts.</p>
-  </details>
-
-  <details class="letter" data-slot="friday">
-    <summary><h3>For a Friday at five</h3></summary>
-    <button class="read-btn" type="button" data-read hidden>Read this to me</button>
-    <p>The week is done, and some part of you is already walking towards the first drink. It will call itself a reward, or a rest, or nothing much. It has said the same thing every time.</p>
-    <p>You know how this film ends, because you have sat through it since the summer. The first drink switches off the person who makes your decisions. What follows is Sunday, and the inventory.</p>
-    <p>So decide nothing tonight. The decision was made on a Sunday in November, by you, hungover and completely clear about it. Tonight you only have to carry it as far as bed. There is a plan on this page for exactly these hours. Do the next thing on it.</p>
-    <p>Tomorrow you will wake early with a whole Saturday that belongs to you. Most of what you want gets built out of mornings like that.</p>
-  </details>
-
-  <details class="letter" data-slot="manage">
-    <summary><h3>For the day you think you can manage it</h3></summary>
-    <button class="read-btn" type="button" data-read hidden>Read this to me</button>
-    <p>This thought arrives when things are going well, which is what makes it persuasive. You feel steady. The bad weekends seem a long way back. One drink looks like something a steady person could have.</p>
-    <p>You have already run this experiment. A sober stretch of months ended on exactly this thought, and the result has come back the same every time since. You do not drink a little. Treat that as a finding and build on it, the way you would with any other reliable result.</p>
-    <p>Feeling steady is what not drinking produces. It is the return on the decision, and it stops the moment the decision does.</p>
-  </details>
-
-  <details class="letter" data-slot="empty">
-    <summary><h3>For an evening that feels empty</h3></summary>
-    <button class="read-btn" type="button" data-read hidden>Read this to me</button>
-    <p>Some evenings the flat is quiet and the quiet starts to sound like a verdict on you. It is only an evening.</p>
-    <p>Drinking never fixed this. It pushed the feeling back a few hours and returned it on Sunday with interest. Sober, the feeling stays the size it actually is, and that is a size you can sit next to.</p>
-    <p>Remember the spring. You forced none of it. You stopped drinking, capacity came back, and the gym, the money and the applications followed on their own. That is what you are like with a clear head.</p>
-    <p>You are building something slowly and on purpose. A quiet evening is part of the building. Message one person, eat properly, and let it be an ordinary night.</p>
-  </details>
-
   </section>
   <section class="panel">
   <h3 class="pt">Your log</h3>
@@ -1240,6 +1219,25 @@
     <button class="btn night-btn" id="ps-ok" type="button">Hold your course</button>
   </div>
 </div>
+<div id="retired" hidden>
+  <ul id="reach"></ul>
+  <div id="stamps"></div><details id="stamps-more"><summary id="stamps-more-label"></summary><div id="stamps-rest"></div></details>
+  <span id="stamp-count"></span><p id="stamp-detail"></p><button id="stamp-do" type="button"></button>
+  <p id="letters-note"></p><div id="voice-wrap"><select id="voice-pick"></select></div>
+</div>
+<div class="rate" id="rate" role="dialog" aria-modal="true" aria-labelledby="rate-q" hidden>
+  <div class="rate-in">
+    <p class="rate-day" id="rate-day"></p>
+    <h2 class="rate-q" id="rate-q">How hard was today, in urges to drink?</h2>
+    <p class="rate-hint">Harder days burn brighter in your sky.</p>
+    <div class="rate-scale" role="group" aria-label="1 is easy, 10 is the hardest">
+      <button type="button" data-hard="1">1</button><button type="button" data-hard="2">2</button><button type="button" data-hard="3">3</button><button type="button" data-hard="4">4</button><button type="button" data-hard="5">5</button>
+      <button type="button" data-hard="6">6</button><button type="button" data-hard="7">7</button><button type="button" data-hard="8">8</button><button type="button" data-hard="9">9</button><button type="button" data-hard="10">10</button>
+    </div>
+    <div class="rate-ends"><span>Easy</span><span>The hardest</span></div>
+    <button class="link-btn rate-skip" id="rate-skip" type="button">Skip and close the day</button>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <div class="sheet" id="sheet" role="status" aria-live="polite" hidden>
   <div class="sheet-in">
@@ -1329,6 +1327,8 @@
     banked: 0,
     dispatchSeen: null,
     hourMark: -1,
+    hard: {},
+    stampFinds: 0,
     notes: [],
     closed: {},
     finds: {},
@@ -1369,6 +1369,8 @@
     }
     if (s.fullTimer) state.fullTimer = true;
     if (typeof s.hourMark === "number") state.hourMark = Math.max(state.hourMark, s.hourMark);
+    if (s.stampFinds) state.stampFinds = 1;
+    if (s.hard && typeof s.hard === "object") Object.keys(s.hard).forEach(function (k) { var v = Number(s.hard[k]); if (v >= 1 && v <= 10) state.hard[k] = v; });
     if (typeof s.dispatchSeen === "number") state.dispatchSeen = Math.max(typeof state.dispatchSeen === "number" ? state.dispatchSeen : -1, s.dispatchSeen);
     if (s.fridayWatch && !state.fridayWatch) state.fridayWatch = String(s.fridayWatch);
     if (s.did && typeof s.did === "object") {
@@ -1445,7 +1447,7 @@
              stamps: JSON.parse(JSON.stringify(state.stamps)), reward: { name: state.reward.name, cost: state.reward.cost },
              fullTimer: !!state.fullTimer, fridayWatch: state.fridayWatch || "",
              did: JSON.parse(JSON.stringify(state.did)), orders: JSON.parse(JSON.stringify(state.orders)),
-             pieces: cleanPieces(state.pieces), lastDrink: state.lastDrink, banked: state.banked || 0, hourMark: state.hourMark, dispatchSeen: state.dispatchSeen,
+             pieces: cleanPieces(state.pieces), lastDrink: state.lastDrink, banked: state.banked || 0, hard: JSON.parse(JSON.stringify(state.hard || {})), stampFinds: state.stampFinds || 0, hourMark: state.hourMark, dispatchSeen: state.dispatchSeen,
              notes: state.notes.slice(), journal: JSON.parse(JSON.stringify(state.journal)), closed: JSON.parse(JSON.stringify(state.closed)), finds: JSON.parse(JSON.stringify(state.finds)), bestSkim: state.bestSkim || 0,
              relays: JSON.parse(JSON.stringify(state.relays)), relayNo: JSON.parse(JSON.stringify(state.relayNo)) };
   }
@@ -1564,8 +1566,8 @@
     $("t-kept").textContent = money((state.spend || 0) * w);
     var marked = state.mornings.indexOf(iso(now)) !== -1;
     var b = $("morning-btn");
-    b.disabled = marked;
-    b.textContent = marked ? "This morning is marked as clear" : "Mark this morning as clear";
+    b.disabled = marked; b.hidden = marked || now.getHours() >= 15;
+    b.textContent = "Mark this morning as clear";
     var sp = $("spend");
     if (document.activeElement !== sp) sp.value = state.spend ? state.spend : "";
   }
@@ -1806,37 +1808,123 @@
     { id: "fossil", name: "Fossil", note: "Something that lived here long before there was a Channel.", tier: 3, look: "stone", color: "#7A6A58" }
   ];
   var pickedFind = null;
-  function giveFind(better) {
+  function giveFind(better, reason, minTier) {
     var w = better ? [50, 35] : [72, 23], r = Math.random() * 100;
-    var tier = r < w[0] ? 1 : r < w[0] + w[1] ? 2 : 3;
+    var tier = Math.max(minTier || 1, r < w[0] ? 1 : r < w[0] + w[1] ? 2 : 3);
     var pool = FINDS.filter(function (f) { return f.tier === tier; });
     var f = pool[Math.floor(Math.random() * pool.length)];
     state.finds[f.id] = (state.finds[f.id] || 0) + 1; pickedFind = f.id;
-    queue.push({ find: f, kind: "Found on the tideline" + (tier === 3 ? ". Rare" : tier === 2 ? ". Uncommon" : ""), name: f.name,
+    queue.push({ find: f, kind: (reason ? reason + ". " : "") + "Found on the tideline" + (tier === 3 ? ". Rare" : tier === 2 ? ". Uncommon" : ""), name: f.name,
                  how: f.note + (state.finds[f.id] > 1 ? " You now have " + state.finds[f.id] + "." : "") });
   }
+  /* Each find drawn as itself, lying on wet sand: a soft shadow, the object, and the light catching it. */
+  function findArt(f) {
+    var c = f.color, id = f.id, s = '<svg viewBox="0 0 64 64" aria-hidden="true"><defs>' +
+      '<radialGradient id="fs-' + id + '" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.45" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
+      '<filter id="fb-' + id + '" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>';
+    var shadow = function (cx, cy, rx, ry) { return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="#000" opacity="0.28" filter="url(#fb-' + id + ')"/>'; };
+    var shine = 'url(#fs-' + id + ')';
+    if (f.look === "glass") {                                        // a frosted, tumbled shard
+      s += shadow(33, 46, 19, 6);
+      s += '<path d="M14 30 C13 21 22 15 31 16 C41 15 50 21 50 29 C51 38 43 45 32 45 C22 46 15 39 14 30 Z" fill="' + c + '" opacity="0.88"/>';
+      s += '<path d="M14 30 C13 21 22 15 31 16 C41 15 50 21 50 29 C51 38 43 45 32 45 C22 46 15 39 14 30 Z" fill="' + shine + '"/>';
+      s += '<path d="M20 25 C24 20 31 19 36 20" stroke="#fff" stroke-opacity="0.7" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+      s += '<path d="M17 34 C22 41 33 43 41 40" stroke="#000" stroke-opacity="0.12" stroke-width="2" fill="none" stroke-linecap="round"/>';
+      for (var i = 0; i < 14; i++) s += '<circle cx="' + (18 + (i * 37) % 30) + '" cy="' + (21 + (i * 23) % 21) + '" r="0.7" fill="#fff" opacity="0.35"/>';
+    } else if (id === "flint") {
+      s += shadow(32, 47, 20, 6);
+      s += '<path d="M12 33 C10 23 20 15 32 15 C45 15 54 23 52 33 C51 42 42 47 31 46 C20 46 13 41 12 33 Z" fill="#5C6266"/>';
+      s += '<path d="M17 30 C19 23 27 19 35 20 C30 24 31 30 26 33 C22 35 18 34 17 30 Z" fill="#8C9296" opacity="0.7"/>';
+      s += '<path d="M12 33 C10 23 20 15 32 15 C45 15 54 23 52 33 C51 42 42 47 31 46 C20 46 13 41 12 33 Z" fill="' + shine + '"/>';
+      s += '<path d="M38 22 C44 26 47 33 44 39" stroke="#EDEBE6" stroke-opacity="0.55" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    } else if (id === "limpet") {
+      s += shadow(32, 46, 19, 6);
+      s += '<path d="M12 42 C16 30 24 18 32 17 C40 18 48 30 52 42 C44 46 20 46 12 42 Z" fill="#B49E83"/>';
+      for (var r = 0; r < 9; r++) { var a = -2.6 + r * 0.65; s += '<path d="M32 18 L' + (32 + Math.cos(a) * 22).toFixed(1) + ' ' + (40 + Math.sin(a) * 4).toFixed(1) + '" stroke="#7E6B55" stroke-width="1.2" opacity="0.55"/>'; }
+      s += '<path d="M12 42 C16 30 24 18 32 17 C40 18 48 30 52 42 C44 46 20 46 12 42 Z" fill="' + shine + '"/>';
+      s += '<ellipse cx="32" cy="18.5" rx="3" ry="2" fill="#E9DFCF"/>';
+    } else if (id === "razor") {
+      s += shadow(32, 44, 26, 4);
+      s += '<g transform="rotate(-18 32 32)"><rect x="6" y="27" width="52" height="11" rx="5.5" fill="#C2A986"/>';
+      s += '<rect x="6" y="27" width="52" height="5" rx="2.5" fill="#E3D2B6"/><path d="M10 34 H54" stroke="#8C7556" stroke-width="0.8" opacity="0.6"/>';
+      s += '<path d="M14 29 V37 M24 28.5 V37.5 M34 28.5 V37.5 M44 28.5 V37.5" stroke="#8C7556" stroke-width="0.6" opacity="0.35"/></g>';
+    } else if (id === "cuttle") {
+      s += shadow(32, 45, 22, 5);
+      s += '<path d="M10 32 C12 22 24 17 36 18 C48 19 55 25 54 32 C53 39 45 44 33 44 C21 45 9 41 10 32 Z" fill="#F4F0E6"/>';
+      s += '<path d="M15 32 C17 26 26 22 36 23 C46 24 50 28 49 32 C48 37 41 40 32 40 C23 40 14 38 15 32 Z" fill="#E4DDCC"/>';
+      for (var q = 0; q < 6; q++) s += '<path d="M' + (19 + q * 5) + ' 25 C' + (17 + q * 5) + ' 31 ' + (17 + q * 5) + ' 35 ' + (19 + q * 5) + ' 39" stroke="#CFC6B2" stroke-width="0.9" fill="none"/>';
+    } else if (id === "driftwood") {
+      s += shadow(32, 45, 26, 5);
+      s += '<path d="M6 36 C14 30 26 30 36 28 C46 26 52 22 58 24 C60 28 56 32 48 34 C38 37 26 40 14 42 C8 42 5 40 6 36 Z" fill="#A69079"/>';
+      s += '<path d="M10 37 C20 34 32 33 44 30 M14 40 C26 38 38 35 50 31" stroke="#7A6652" stroke-width="0.9" fill="none" opacity="0.7"/>';
+      s += '<path d="M44 26 L50 18 L52 20 L47 27 Z" fill="#9A846C"/><circle cx="30" cy="35" r="1.8" fill="#6E5B49"/>';
+      s += '<path d="M8 35 C18 30 30 30 40 28" stroke="#E6DCCB" stroke-opacity="0.5" stroke-width="1.5" fill="none" stroke-linecap="round"/>';
+    } else if (id === "purse") {                                    // a ray's egg case with its curling horns
+      s += shadow(32, 46, 16, 5);
+      s += '<path d="M20 20 C26 22 38 22 44 20 C46 28 46 36 44 44 C38 42 26 42 20 44 C18 36 18 28 20 20 Z" fill="#3E342A"/>';
+      s += '<path d="M20 20 C16 16 14 12 12 9 M44 20 C48 16 50 12 52 9 M20 44 C16 48 15 52 12 54 M44 44 C48 48 49 52 52 54" stroke="#3E342A" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+      s += '<path d="M24 25 C30 26 34 26 40 25" stroke="#7C6A55" stroke-width="1" opacity="0.6" fill="none"/><path d="M24 32 H40" stroke="#7C6A55" stroke-width="0.8" opacity="0.4"/>';
+      s += '<path d="M20 20 C26 22 38 22 44 20 C46 28 46 36 44 44 C38 42 26 42 20 44 C18 36 18 28 20 20 Z" fill="' + shine + '"/>';
+    } else if (id === "hag") {
+      s += shadow(32, 47, 20, 6);
+      s += '<path fill-rule="evenodd" d="M12 32 C11 22 21 15 32 15 C44 15 53 23 52 32 C52 42 43 47 32 47 C20 47 12 42 12 32 Z M28 29 C28 25 31 23 34 24 C38 25 39 29 37 32 C35 35 30 35 28 33 C27 32 28 30 28 29 Z" fill="#848A8D"/>';
+      s += '<path d="M28 29 C28 25 31 23 34 24 C38 25 39 29 37 32" stroke="#4F5457" stroke-width="2" fill="none"/>';
+      s += '<path d="M12 32 C11 22 21 15 32 15 C44 15 53 23 52 32 C52 42 43 47 32 47 C20 47 12 42 12 32 Z" fill="' + shine + '"/>';
+      s += '<path d="M16 38 C20 42 26 44 32 44" stroke="#5E6366" stroke-width="1" fill="none" opacity="0.5"/>';
+    } else if (id === "whelk") {                                    // a spiral, the whorls tightening to a point
+      s += shadow(32, 47, 18, 6);
+      s += '<path d="M20 44 C14 38 15 28 22 22 C28 16 38 13 48 10 C46 18 46 26 42 34 C38 42 28 48 20 44 Z" fill="#D5C2A1"/>';
+      s += '<path d="M22 40 C30 36 36 30 40 22 M24 32 C30 29 36 24 42 16 M28 25 C34 22 40 17 45 12" stroke="#A48C68" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
+      s += '<path d="M20 44 C18 38 22 34 27 35 C31 36 31 41 27 43 Z" fill="#F0E2CB"/><path d="M22 41 C23 38 26 38 27 40" stroke="#C59F86" stroke-width="1.6" fill="none"/>';
+      s += '<path d="M20 44 C14 38 15 28 22 22 C28 16 38 13 48 10 C46 18 46 26 42 34 C38 42 28 48 20 44 Z" fill="' + shine + '"/>';
+    } else if (id === "oyster") {
+      s += shadow(32, 47, 20, 6);
+      s += '<path d="M14 26 C16 18 26 14 34 16 C44 18 52 26 50 36 C48 44 38 48 28 46 C18 44 12 34 14 26 Z" fill="#BDB8AD"/>';
+      s += '<path d="M18 28 C20 22 27 19 34 20 C42 22 47 28 45 35 C43 41 36 43 29 42 C22 41 17 35 18 28 Z" fill="#E6E2EA"/>';
+      s += '<path d="M22 30 C24 26 29 24 34 25 C39 26 42 30 40 34" stroke="#B9C4D9" stroke-width="2.4" fill="none" opacity="0.8"/>';
+      s += '<path d="M14 26 C16 18 26 14 34 16" stroke="#8E897E" stroke-width="2" fill="none"/>';
+    } else if (id === "float") {                                    // a blown-glass fishing float in its knotted net
+      s += shadow(32, 49, 18, 5);
+      s += '<circle cx="32" cy="31" r="17" fill="' + c + '" opacity="0.85"/><circle cx="32" cy="31" r="17" fill="' + shine + '"/>';
+      s += '<path d="M15 31 C22 27 42 27 49 31 M17 23 C24 20 40 20 47 23 M17 39 C24 42 40 42 47 39 M32 14 C26 22 26 40 32 48 M32 14 C38 22 38 40 32 48 M21 18 C19 28 20 38 23 45 M43 18 C45 28 44 38 41 45" stroke="#6B5B44" stroke-width="1" fill="none" opacity="0.85"/>';
+      s += '<ellipse cx="25" cy="22" rx="4" ry="2.5" fill="#fff" opacity="0.6" transform="rotate(-30 25 22)"/>';
+    } else if (id === "fossil") {                                   // an ammonite, the coil in a pale stone
+      s += shadow(32, 47, 20, 6);
+      s += '<path d="M12 32 C11 22 21 15 32 15 C44 15 53 23 52 32 C52 42 43 47 32 47 C20 47 12 42 12 32 Z" fill="#8A7A66"/>';
+      var sp = "M33 31"; for (var k = 0; k < 40; k++) { var th = k * 0.42, rr = 1 + k * 0.38; sp += " L" + (33 + Math.cos(th) * rr).toFixed(1) + " " + (31 + Math.sin(th) * rr * 0.92).toFixed(1); }
+      s += '<path d="' + sp + '" stroke="#E6D9C2" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+      for (var g = 0; g < 18; g++) { var t2 = g * 0.9, r1 = 4 + g * 0.8, r2 = r1 + 2.6; s += '<path d="M' + (33 + Math.cos(t2) * r1).toFixed(1) + ' ' + (31 + Math.sin(t2) * r1 * 0.92).toFixed(1) + ' L' + (33 + Math.cos(t2) * r2).toFixed(1) + ' ' + (31 + Math.sin(t2) * r2 * 0.92).toFixed(1) + '" stroke="#5E5040" stroke-width="0.8" opacity="0.6"/>'; }
+      s += '<path d="M12 32 C11 22 21 15 32 15 C44 15 53 23 52 32 C52 42 43 47 32 47 C20 47 12 42 12 32 Z" fill="' + shine + '"/>';
+    } else {
+      s += shadow(32, 46, 18, 6) + '<circle cx="32" cy="31" r="15" fill="' + c + '"/>';
+    }
+    return s + "</svg>";
+  }
+  function unfoundArt() {
+    return '<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="36" rx="18" ry="11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 4" opacity="0.5"/>' +
+      '<text x="32" y="41" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" opacity="0.5">?</text></svg>';
+  }
   function renderFinds() {
-    var grid = $("finds"), have = 0, sel = null;
+    var grid = $("finds"), have = 0, total = 0, sel = null;
     grid.textContent = "";
     FINDS.forEach(function (f) {
       var c = state.finds[f.id] || 0;
-      if (!c) return;
-      have++;
-      if (f.id === pickedFind) sel = f;
+      if (c) { have++; total += c; }
+      if (c && f.id === pickedFind) sel = f;
       var b = document.createElement("button");
-      b.type = "button"; b.className = "find-cell" + (c && f.id === pickedFind ? " picked" : ""); b.disabled = !c;
-      b.setAttribute("aria-label", c ? f.name + ", found " + c + (c === 1 ? " time" : " times") : "Not found yet");
-      var t = document.createElement("span"); t.className = "tile " + (c ? f.look : "unfound");
-      if (c) t.style.setProperty("--c", f.color);
-      var l = document.createElement("span"); l.className = "stamp-name"; l.textContent = c ? f.name + (c > 1 ? " ×" + c : "") : "?";
-      b.appendChild(t); b.appendChild(l);
-      b.addEventListener("click", function () { pickedFind = f.id; renderFinds(); });
+      b.type = "button"; b.className = "find-cell" + (c ? " found tier" + f.tier : " unfound") + (c && f.id === pickedFind ? " picked" : "");
+      b.setAttribute("aria-label", c ? f.name + ", found " + c + (c === 1 ? " time" : " times") : "Not found yet" + (f.tier === 3 ? ", rare" : ""));
+      b.innerHTML = '<span class="find-art">' + (c ? findArt(f) : unfoundArt()) + '</span>' +
+        '<span class="find-name">' + (c ? f.name : f.tier === 3 ? "Rare" : f.tier === 2 ? "Uncommon" : "Still out there") + '</span>' +
+        (c > 1 ? '<span class="find-n">\u00D7' + c + '</span>' : "");
+      if (c) b.addEventListener("click", function () { pickedFind = f.id; renderFinds(); });
+      else b.disabled = true;
       grid.appendChild(b);
     });
-    grid.hidden = !have;
-    $("find-count").textContent = have + " of " + FINDS.length + " found.";
-    $("find-detail").textContent = sel ? sel.name + ". " + sel.note
-      : have ? "Tap a find to read about it." : "Nothing yet. Today's order is your first walk along it.";
+    $("find-count").textContent = have + " of " + FINDS.length + " kinds found, " + total + (total === 1 ? " thing" : " things") + " in all.";
+    $("find-bar").style.width = Math.round(have / FINDS.length * 100) + "%";
+    $("find-detail").textContent = sel ? sel.name + ". " + sel.note + (state.finds[sel.id] > 1 ? " You have " + state.finds[sel.id] + "." : "")
+      : have ? "Tap a find to read about it." : "Nothing yet. Today's heading is your first walk along it.";
   }
 
   function toast(text) {
@@ -2176,11 +2264,18 @@
       try { ok = !!st.test(); } catch (e) {}
       if (!ok) return;
       state.stamps[st.id] = st.date || today; got = true; pickedStamp = st.id;
-      queue.push({ mark: st.mark, kind: "Stamp collected", name: st.name, how: st.how });
+      giveFind(true, st.name, 2);                        // a milestone turns up something better on the beach
     });
     return got;
   }
-  function readyGame() { if (gameReady) return; gameReady = true; renderGame(); maybeRadio(); setTimeout(maybeRelay, 1200); }
+  function readyGame() {
+    if (gameReady) return; gameReady = true;
+    if (!state.stampFinds) {                                // stamps already earned become finds on the beach, once, quietly
+      state.stampFinds = 1;
+      Object.keys(state.stamps).forEach(function () { giveFind(true, "", 2); });
+      queue = queue.filter(function (q) { return !q.find; }); changed();
+    }
+    renderGame(); maybeRadio(); setTimeout(maybeRelay, 1200); }
 
   var dispatchShown = 0;
   function renderDispatch(idx) {
@@ -2261,7 +2356,7 @@
     if (document.activeElement !== costEl) costEl.value = r.cost ? r.cost : "";
     if (!r.cost) {
       $("reward-bar").style.width = "0%";
-      $("reward-note").textContent = "Name something you want and what it costs. The money you keep each weekend fills this bar.";
+      $("reward-note").textContent = "Set what the money kept is for, under Progress, Clean time.";
       return;
     }
     $("reward-bar").style.width = Math.min(100, Math.round((kept / r.cost) * 100)) + "%";
@@ -2269,7 +2364,7 @@
     $("reward-note").textContent = kept >= r.cost
       ? "Funded. " + (r.name ? r.name + " is paid for." : "It is paid for.") + " Go and get it."
       : money(kept) + " of " + money(r.cost) + (r.name ? " for " + r.name : "") + "." +
-        (state.spend ? " About " + left + (left === 1 ? " more weekend." : " more weekends.") : " Enter what a drinking weekend cost, under Set the sums.");
+        (state.spend ? " About " + left + (left === 1 ? " more weekend." : " more weekends.") : "");
   }
   var nightOpen = false, quietUntil = 0, wavCache = {};
   function renderWav(key, notes, dur, waves) {
@@ -2817,7 +2912,7 @@
     if (!queue.length) { sh.hidden = true; return; }
     var it = queue[0];
     var mk = $("sheet-mark");
-    if (it.find) { mk.className = "tile " + it.find.look; mk.style.setProperty("--c", it.find.color); mk.textContent = ""; }
+    if (it.find) { mk.className = "sheet-find"; mk.style.removeProperty("--c"); mk.innerHTML = findArt(it.find); }
     else { mk.className = "stamp earned"; mk.style.removeProperty("--c"); mk.textContent = it.mark; }
     $("sheet-kind").textContent = it.kind;
     $("sheet-name").textContent = it.name; $("sheet-how").textContent = it.how;
@@ -3084,6 +3179,7 @@
     var nr = $("night-recall"); nr.hidden = true; nr.textContent = "";
     $("night-final").textContent = mile ? "A milestone night. Sober, " + dayNum + " days." : "Sober. The final word on the day.";
     $("night-bells").textContent = "" +
+      (hardOn(count - 1) >= 7 ? "A hard day, held. It burns brighter than the rest. " : "") +
       (count === 1 ? "The first star in your sky." : count + " stars in your sky.") + (gained > 0 ? " +" + gained + " sea miles." : "");
     box.classList.remove("show"); box.hidden = false; document.body.style.overflow = "hidden";
     var dpr = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight, TAU = 6.2832, i;
@@ -3093,7 +3189,8 @@
     function hs(a, b) { var v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); }
     for (i = 0; i < count; i++) {
       stars.push({ x: (0.06 + 0.88 * seeded(i * 2 + 1)) * w, y: h * 0.045 + (hz - h * 0.14) * seeded(i * 2 + 2),
-                   r: 1.1 + 1.5 * seeded(i * 7 + 3), ph: seeded(i * 5 + 9) * TAU, warm: seeded(i * 3 + 5) > 0.72 });
+                   r: (1.1 + 1.5 * seeded(i * 7 + 3)) * (hardOn(i) ? 0.7 + 0.075 * hardOn(i) : 1), b: hardOn(i) ? 0.55 + 0.1 * hardOn(i) : 1,
+                   ph: seeded(i * 5 + 9) * TAU, warm: hardOn(i) >= 7 || seeded(i * 3 + 5) > 0.72 });
     }
     var star = stars[count - 1], from = { x: w * 1.12, y: -h * 0.06 };
     var prevN = count - 1, seqT = Math.min(1.6, prevN * 0.05);          // earlier stars appear one by one
@@ -3289,7 +3386,7 @@
         s0 = stars[k]; age = t - (0.5 + (prevN ? seqT * k / prevN : 0));
         var qv = Math.max(0, Math.min(1, age / 0.3)), pop = qv * (1 + 0.8 * Math.sin(Math.PI * qv)), tw = 0.62 + 0.38 * Math.sin(t * 1.4 + s0.ph);
         s0.pop = pop;
-        stamp(s0.warm ? glowGold : glowWhite, s0.x, s0.y, s0.r * 6.5 * pop, 0.6 * tw);
+        stamp(s0.warm ? glowGold : glowWhite, s0.x, s0.y, s0.r * 6.5 * pop * (0.8 + 0.25 * s0.b), Math.min(1, 0.6 * tw * s0.b));
         if (gold > 0) stamp(glowGold, s0.x, s0.y, (13 + 6 * Math.sin(t * 2 + s0.ph)) * gold, 0.6 * gold);
         if (age > 0 && age < 0.5) { c.strokeStyle = "rgba(210,228,255," + (0.6 * (1 - age / 0.5)).toFixed(3) + ")"; c.lineWidth = 1; c.beginPath(); c.arc(s0.x, s0.y, 3 + age * 26, 0, TAU); c.stroke(); }
       }
@@ -3380,6 +3477,19 @@
     $("night").hidden = true; $("night").classList.remove("show"); document.body.style.overflow = "";
     nightOpen = false; showSheet();
   }
+  var rateFor = null;
+  function askHard(d) {                                     // how hard was today, before the sky
+    rateFor = d; var box = $("rate");
+    $("rate-day").textContent = "Day " + dayNumber(d) + ", " + fmt(d, { weekday: "long", day: "numeric", month: "long" });
+    box.hidden = false; document.body.style.overflow = "hidden";
+  }
+  function answerHard(v) {
+    var d = rateFor; if (!d) return; rateFor = null;
+    $("rate").hidden = true; document.body.style.overflow = "";
+    if (v) state.hard[iso(d)] = v;
+    closeDay(d, false);
+  }
+  function hardOn(i) { var d = new Date(START); d.setDate(d.getDate() + i); return state.hard[iso(d)] || 0; }   // the night i nights into this stretch
   function closeDay(d, quiet) {
     var key = iso(d);
     if (state.closed[key]) return;
@@ -4136,6 +4246,10 @@
   $("breathe-start").addEventListener("click", function () { openBreathe(); if (br) br.pace = brPace; });
   $("breathe-done").addEventListener("click", closeBreathe);
   $("ps-ok").addEventListener("click", closePassed);
+  Array.prototype.forEach.call(document.querySelectorAll("[data-hard]"), function (b) {
+    b.addEventListener("click", function () { answerHard(Number(b.getAttribute("data-hard"))); });
+  });
+  $("rate-skip").addEventListener("click", function () { answerHard(0); });
   Array.prototype.forEach.call(document.querySelectorAll("[data-pace]"), function (b) {
     b.addEventListener("click", function () {
       if (!br) return;
@@ -4187,6 +4301,13 @@
   }
   function skimLoop(ts) { if (!skim) return; draw(ts); requestAnimationFrame(skimLoop); }
   function startSkim() {
+    var sc = document.querySelector(".scene"), top = sc.getBoundingClientRect().top;
+    if (top < 0 || top > window.innerHeight * 0.4) {         // bring the sea into view first, then throw
+      window.scrollTo({ top: Math.max(0, window.scrollY + top - 60), behavior: still ? "auto" : "smooth" });
+      setTimeout(throwStone, still ? 0 : 650);
+    } else throwStone();
+  }
+  function throwStone() {
     skim = { skips: 0, t0: performance.now(), dur: skimDur(0), over: false, early: false, sunkAt: 0, rings: [] };
     renderSkim();
     if (still) requestAnimationFrame(skimLoop);
@@ -4261,9 +4382,9 @@
   });
   setInterval(renderCheckin, 60000);
   setInterval(tickClock, 1000);
-  $("close-btn").addEventListener("click", function () { closeDay(ritualDate(new Date()), false); });
+  $("close-btn").addEventListener("click", function () { askHard(ritualDate(new Date())); });
   $("close-yesterday").addEventListener("click", function () {
-    var y = ritualDate(new Date()); y.setDate(y.getDate() - 1); closeDay(y, false);
+    var y = ritualDate(new Date()); y.setDate(y.getDate() - 1); askHard(y);
   });
   $("night-ok").addEventListener("click", closeNight);
   $("radio-go").addEventListener("click", function () {

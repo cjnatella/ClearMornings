@@ -2946,8 +2946,9 @@
 
   /* Closing the day: the button pressed in bed, the final word on the day */
   function ritualDate(d) { return midnight(new Date(d.getTime() - 4 * 3600000)); }   // after midnight still counts as the night before
-  function closedCount() {                                  // the stars belong to this stretch; earlier nights still count for sea miles
-    var from = iso(START); return Object.keys(state.closed).filter(function (k) { return k >= from; }).length;
+  function closedCount() {                                  // one star for every sober night in this stretch: every night already behind you, plus tonight once it is closed
+    var tonight = ritualDate(new Date()), past = Math.max(0, Math.round((tonight - START) / DAY));
+    return past + (state.closed[iso(tonight)] ? 1 : 0);
   }
   function clock(ts) { return new Date(ts).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); }
   function renderClose() {
